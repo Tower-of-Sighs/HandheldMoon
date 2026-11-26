@@ -1,30 +1,26 @@
 package cc.sighs.handheldmoon.neoforge.mixin.dynamiclight;
 
 import cc.sighs.handheldmoon.dynamiclight.DynamicLightRenderHelper;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(value = LevelRenderer.class, priority = 900)
+@Mixin(LevelRenderer.class)
 public abstract class DynamicLightLevelRendererMixin {
-    @Inject(
-            method = "getLightColor(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)I",
-            at = @At("RETURN"),
-            cancellable = true
-    )
-    private static void handheldmoon$applyDynamicBlockLight(
+    // Use the final light value even if another mod returns early from its own injection.
+    @WrapMethod(method = "getLightColor(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)I")
+    private static int handheldmoon$applyDynamicBlockLight(
             BlockAndTintGetter level,
             BlockState state,
             BlockPos pos,
-            CallbackInfoReturnable<Integer> cir
+            Operation<Integer> original
     ) {
-        if (!state.isSolidRender(level, pos)) {
-            cir.setReturnValue(DynamicLightRenderHelper.apply(pos, cir.getReturnValueI()));
-        }
+        int packedLight = original.call(level, state, pos);
+        return state.isSolidRender(level, pos)
+                ? packedLight : DynamicLightRenderHelper.apply(pos, packedLight);
     }
 }
