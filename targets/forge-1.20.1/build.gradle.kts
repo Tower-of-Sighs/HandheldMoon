@@ -223,7 +223,7 @@ dependencies {
     compileOnly("maven.modrinth:timeless-and-classics-zero:$tacz_version")
     compileOnly("mezz.jei:jei-1.20.1-forge:$jei_version")
     // Compile-time API for the Embeddium/Sodium 0.5 chunk-render tint mixin.
-    compileOnly("maven.modrinth:embeddium:$embeddium_version")
+    modImplementation("maven.modrinth:embeddium:$embeddium_version")
 
 
     // Nullability annotations used throughout common.

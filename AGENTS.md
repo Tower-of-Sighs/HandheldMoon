@@ -26,7 +26,7 @@ targets/<loader>-<mc-version>/  一个独立的加载器 + Minecraft 版本工�
 | --- | --- | --- |
 | `PlatformService` | `PlatformServices`、`HandheldMoon.init` | 加载器入口、配置目录、注册与网络实现 |
 | `RegistryService` | 注册项声明（`ModBlocks`、`ModItems` 等） | `DeferredRegister` / `Registry.register` |
-| `ClientPlatformService` | `AbstractClientPlatformService`（tick、界面、按键码、发包构造） | 发包传输、按键/菜单界面注册 |
+| `ClientPlatformService` | `AbstractClientPlatformService`（tick、界面、按键绑定匹配、发包构造） | 发包传输、按键/菜单界面注册 |
 | `IAccessoryCompat` | `AccessoryCompat` 门面 | Curios / Trinkets 集成 |
 | `ItemDataPort` | `ItemData` 门面（物品功率、镜头颜色、设备配置） | 26.1 target 用数据组件，1.20.1 target 用物品 NBT |
 

@@ -19,6 +19,7 @@ import cc.sighs.handheldmoon.network.ServerOpenLampBlockConfigPacket;
 import cc.sighs.handheldmoon.network.ServerPacket;
 import cc.sighs.handheldmoon.network.ServerSetLightProfilePacket;
 import cc.sighs.handheldmoon.registry.ModKeyBindings;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
@@ -43,23 +44,26 @@ public abstract class AbstractClientPlatformService implements ClientPlatformSer
     }
 
     @Override
-    public int flashlightKeyCode() {
-        return ModKeyBindings.FLASHLIGHT_SWITCH.getDefaultKey().getValue();
+    public boolean matchesKey(ModKeyAction action, int keyCode, int scanCode) {
+        return keyMapping(action).matches(keyCode, scanCode);
     }
 
     @Override
-    public int coneSwitchKeyCode() {
-        return ModKeyBindings.CONE_SWITCH.getDefaultKey().getValue();
+    public boolean matchesMouse(ModKeyAction action, int button) {
+        return keyMapping(action).matchesMouse(button);
     }
 
     @Override
-    public int modConfigKeyCode() {
-        return ModKeyBindings.OPEN_MOD_CONFIG.getDefaultKey().getValue();
+    public boolean isKeyDown(ModKeyAction action) {
+        return keyMapping(action).isDown();
     }
 
-    @Override
-    public boolean isFlashlightKeyDown() {
-        return ModKeyBindings.FLASHLIGHT_SWITCH.isDown();
+    private static KeyMapping keyMapping(ModKeyAction action) {
+        return switch (action) {
+            case FLASHLIGHT_SWITCH -> ModKeyBindings.FLASHLIGHT_SWITCH;
+            case CONE_SWITCH -> ModKeyBindings.CONE_SWITCH;
+            case OPEN_MOD_CONFIG -> ModKeyBindings.OPEN_MOD_CONFIG;
+        };
     }
 
     @Override

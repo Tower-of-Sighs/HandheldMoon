@@ -261,23 +261,26 @@ public final class NeoForge121PlatformService implements PlatformService {
         }
 
         @Override
-        public int flashlightKeyCode() {
-            return ModKeyBindings.FLASHLIGHT_SWITCH.getDefaultKey().getValue();
+        public boolean matchesKey(cc.sighs.handheldmoon.spi.ModKeyAction action, int keyCode, int scanCode) {
+            return keyMapping(action).matches(keyCode, scanCode);
         }
 
         @Override
-        public int modConfigKeyCode() {
-            return ModKeyBindings.OPEN_MOD_CONFIG.getDefaultKey().getValue();
+        public boolean matchesMouse(cc.sighs.handheldmoon.spi.ModKeyAction action, int button) {
+            return keyMapping(action).matchesMouse(button);
         }
 
         @Override
-        public int coneSwitchKeyCode() {
-            return ModKeyBindings.CONE_SWITCH.getDefaultKey().getValue();
+        public boolean isKeyDown(cc.sighs.handheldmoon.spi.ModKeyAction action) {
+            return keyMapping(action).isDown();
         }
 
-        @Override
-        public boolean isFlashlightKeyDown() {
-            return ModKeyBindings.FLASHLIGHT_SWITCH.isDown();
+        private static net.minecraft.client.KeyMapping keyMapping(cc.sighs.handheldmoon.spi.ModKeyAction action) {
+            return switch (action) {
+                case FLASHLIGHT_SWITCH -> ModKeyBindings.FLASHLIGHT_SWITCH;
+                case CONE_SWITCH -> ModKeyBindings.CONE_SWITCH;
+                case OPEN_MOD_CONFIG -> ModKeyBindings.OPEN_MOD_CONFIG;
+            };
         }
 
         @Override

@@ -16,14 +16,13 @@ public interface ClientPlatformService {
 
     void registerKeyBindings();
 
-    int flashlightKeyCode();
+    /** Whether the given keyboard input matches the action's current binding. */
+    boolean matchesKey(ModKeyAction action, int keyCode, int scanCode);
 
-    int coneSwitchKeyCode();
+    /** Whether the given mouse button matches the action's current binding. */
+    boolean matchesMouse(ModKeyAction action, int button);
 
-    /** Key code that opens the mod-wide settings screen. */
-    int modConfigKeyCode();
-
-    boolean isFlashlightKeyDown();
+    boolean isKeyDown(ModKeyAction action);
 
     void sendLampState(BlockPos pos, float xRot, float yRot, boolean powered);
 

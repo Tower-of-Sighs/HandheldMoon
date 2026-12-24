@@ -5,6 +5,7 @@ import cc.sighs.handheldmoon.api.config.ConfigTarget;
 import cc.sighs.handheldmoon.client.screen.DeviceConfigTargets;
 import cc.sighs.handheldmoon.config.LampDeviceConfig;
 import cc.sighs.handheldmoon.registry.Config;
+import cc.sighs.handheldmoon.spi.ModKeyAction;
 import cc.sighs.handheldmoon.spi.PlatformServices;
 import cc.sighs.handheldmoon.util.Utils;
 import net.minecraft.client.Minecraft;
@@ -17,43 +18,87 @@ public final class OperationEventHandler {
     private static double cacheGama = 0;
     private static long lastActionTime;
     private static boolean vComboUsed;
+    private static boolean flashlightMouseHeld;
 
     private OperationEventHandler() {
     }
 
-    public static void onKey(int key, int action) {
-        if (Minecraft.getInstance().screen != null) {
+    public static void onKey(int key, int scanCode, int action) {
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.screen != null) {
             return;
         }
-        Player player = Minecraft.getInstance().player;
+        Player player = minecraft.player;
         if (player == null) {
+            flashlightMouseHeld = false;
             return;
         }
         var keys = PlatformServices.require().client();
-        if (key == keys.modConfigKeyCode() && action == InputConstants.PRESS) {
+        if (keys.matchesKey(ModKeyAction.OPEN_MOD_CONFIG, key, scanCode) && action == InputConstants.PRESS) {
             keys.openModConfig();
             return;
         }
-        if (key == keys.coneSwitchKeyCode() && action == InputConstants.PRESS) {
+        if (keys.matchesKey(ModKeyAction.CONE_SWITCH, key, scanCode) && action == InputConstants.PRESS) {
             toggleHeldVisibleCone(player);
             return;
         }
-        if (key == keys.flashlightKeyCode()) {
-            if (action == InputConstants.PRESS) {
-                cacheGama = heldFilterIntensity(player);
-                vComboUsed = false;
-            }
-            if (action == InputConstants.RELEASE) {
-                if (!vComboUsed && cacheGama == heldFilterIntensity(player)) {
-                    Utils.toggleFlashlight(player);
-                }
+        if (keys.matchesKey(ModKeyAction.FLASHLIGHT_SWITCH, key, scanCode)) {
+            onFlashlightAction(player, action);
+        }
+    }
+
+    private static void onFlashlightAction(Player player, int action) {
+        if (action == InputConstants.PRESS) {
+            cacheGama = heldFilterIntensity(player);
+            vComboUsed = false;
+        }
+        if (action == InputConstants.RELEASE) {
+            if (!vComboUsed && cacheGama == heldFilterIntensity(player)) {
+                Utils.toggleFlashlight(player);
             }
         }
     }
 
     public static boolean onMouseButton(int button, int action) {
-        Player player = Minecraft.getInstance().player;
-        if (player == null || !PlatformServices.require().client().isFlashlightKeyDown()) {
+        Minecraft minecraft = Minecraft.getInstance();
+        Player player = minecraft.player;
+        if (player == null) {
+            flashlightMouseHeld = false;
+            return false;
+        }
+        var keys = PlatformServices.require().client();
+        if (keys.matchesMouse(ModKeyAction.FLASHLIGHT_SWITCH, button)) {
+            if (minecraft.screen != null || minecraft.getOverlay() != null) {
+                if (action == InputConstants.RELEASE) {
+                    flashlightMouseHeld = false;
+                }
+                return false;
+            }
+            if (action == InputConstants.PRESS) {
+                flashlightMouseHeld = true;
+                onFlashlightAction(player, action);
+            } else if (action == InputConstants.RELEASE) {
+                flashlightMouseHeld = false;
+                onFlashlightAction(player, action);
+            }
+            return true;
+        }
+        if (minecraft.screen != null || minecraft.getOverlay() != null) {
+            return false;
+        }
+        if (keys.matchesMouse(ModKeyAction.OPEN_MOD_CONFIG, button)) {
+            if (action == InputConstants.PRESS) {
+                keys.openModConfig();
+            }
+            return true;
+        }
+        if (keys.matchesMouse(ModKeyAction.CONE_SWITCH, button)) {
+            if (action == InputConstants.PRESS) {
+                toggleHeldVisibleCone(player);
+            }
+            return true;
+        }
+        if (!isFlashlightHeld()) {
             return false;
         }
 
@@ -82,16 +127,25 @@ public final class OperationEventHandler {
     }
 
     public static boolean onMouseScroll(double deltaY) {
-        Player player = Minecraft.getInstance().player;
-        if (player == null || !Utils.isUsingFlashlight(player)) {
+        Minecraft minecraft = Minecraft.getInstance();
+        Player player = minecraft.player;
+        if (player == null || minecraft.screen != null || minecraft.getOverlay() != null) {
             return false;
         }
-        if (PlatformServices.require().client().isFlashlightKeyDown()) {
+        if (!Utils.isUsingFlashlight(player)) {
+            return false;
+        }
+        if (isFlashlightHeld()) {
             vComboUsed = true;
             modifyValue(deltaY);
             return true;
         }
         return false;
+    }
+
+    private static boolean isFlashlightHeld() {
+        return flashlightMouseHeld
+                || PlatformServices.require().client().isKeyDown(ModKeyAction.FLASHLIGHT_SWITCH);
     }
 
     public static void modifyValue(double delta) {

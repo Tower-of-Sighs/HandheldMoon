@@ -47,8 +47,8 @@ public final class HandheldMoonFabricClientEvents {
         });
     }
 
-    public static void onKeyInput(int key, int action) {
-        OperationEventHandler.onKey(key, action);
+    public static void onKeyInput(int key, int scanCode, int action) {
+        OperationEventHandler.onKey(key, scanCode, action);
     }
 
     public static boolean onMouseButton(int button, int action) {

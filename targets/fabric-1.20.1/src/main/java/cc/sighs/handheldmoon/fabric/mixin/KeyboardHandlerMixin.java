@@ -19,7 +19,7 @@ public class KeyboardHandlerMixin {
         if (window == minecraft.getWindow().getWindow()
                 && minecraft.screen == null
                 && minecraft.getOverlay() == null) {
-            HandheldMoonFabricClientEvents.onKeyInput(key, action);
+            HandheldMoonFabricClientEvents.onKeyInput(key, scancode, action);
         }
     }
 }

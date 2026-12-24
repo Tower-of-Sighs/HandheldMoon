@@ -60,7 +60,7 @@ public final class HandheldMoonNeoForgeClientEvents {
 
     @SubscribeEvent
     public static void onKey(InputEvent.Key event) {
-        OperationEventHandler.onKey(event.getKey(), event.getAction());
+        OperationEventHandler.onKey(event.getKey(), event.getScanCode(), event.getAction());
     }
 
     @SubscribeEvent

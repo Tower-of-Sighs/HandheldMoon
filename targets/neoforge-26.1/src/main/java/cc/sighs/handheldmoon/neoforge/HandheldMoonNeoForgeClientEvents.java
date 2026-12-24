@@ -27,7 +27,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 public final class HandheldMoonNeoForgeClientEvents {
  private HandheldMoonNeoForgeClientEvents(){}
  @SubscribeEvent public static void onClientTick(ClientTickEvent.Pre e){HandheldMoonClient.onClientTick();}
- @SubscribeEvent public static void onKey(InputEvent.Key e){OperationEventHandler.onKey(e.getKey(),e.getAction());}
+ @SubscribeEvent public static void onKey(InputEvent.Key e){OperationEventHandler.onKey(e.getKey(),e.getScanCode(),e.getAction());}
  @SubscribeEvent public static void onMouseButton(InputEvent.MouseButton.Pre e){if(OperationEventHandler.onMouseButton(e.getButton(),e.getAction()))e.setCanceled(true);}
  @SubscribeEvent public static void onMouseScroll(InputEvent.MouseScrollingEvent e){boolean c=InteractEventHandler.onMouseScroll(e.getScrollDeltaY());if(!c)c=OperationEventHandler.onMouseScroll(e.getScrollDeltaY());if(c)e.setCanceled(true);}
  @SubscribeEvent public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock e){if(e.getSide().isClient()&&e.getHand()==InteractionHand.MAIN_HAND)InteractEventHandler.onClientMainHandRightClickBlock();}

@@ -15,7 +15,7 @@ public class KeyboardHandlerMixin {
     private void handheldmoon$onKeyPress(long handle, int action, KeyEvent event, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
         if (handle == mc.getWindow().handle() && mc.screen == null && mc.getOverlay() == null) {
-            HandheldMoonFabricClientEvents.onKeyInput(event.key(), action);
+            HandheldMoonFabricClientEvents.onKeyInput(event.key(), event.scancode(), action);
         }
     }
 }

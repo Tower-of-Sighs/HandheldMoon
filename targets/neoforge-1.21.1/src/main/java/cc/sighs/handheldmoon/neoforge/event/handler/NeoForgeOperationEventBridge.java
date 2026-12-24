@@ -9,7 +9,7 @@ public final class NeoForgeOperationEventBridge {
     }
 
     public static void onKey(InputEvent.Key event) {
-        OperationEventHandler.onKey(event.getKey(), event.getAction());
+        OperationEventHandler.onKey(event.getKey(), event.getScanCode(), event.getAction());
     }
 
     public static void onMouseButton(InputEvent.MouseButton.Pre event) {
