@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Gates the Embeddium/Sodium chunk-render mixins on the mod actually being
+ * Gates the Embeddium/Sodium render mixins on the mod actually being
  * installed, so {@code handheldmoon.embeddium.mixins.json} can stay loaded on
  * every installation without referencing classes that do not exist.
  */

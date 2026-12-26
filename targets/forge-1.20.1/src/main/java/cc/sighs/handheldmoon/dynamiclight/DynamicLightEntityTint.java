@@ -2,22 +2,11 @@ package cc.sighs.handheldmoon.dynamiclight;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 
-/**
- * 1.20.1 entity tint bridge: samples dynamic light at the entity body center
- * and returns a lightmap-aware ARGB coefficient, or -1 when unlit.
- *
- * <p>1.20.1 has no {@code EntityRenderState} on the model compile path, so the
- * entity being rendered is remembered from
- * {@code EntityRenderer#getPackedLightCoords}, which vanilla calls right before
- * every entity render call.</p>
- */
+/** Samples a lightmap-aware ARGB coefficient for any entity rendered by the dispatcher. */
 public final class DynamicLightEntityTint {
-    private static int currentCoefficient = -1;
-
     private DynamicLightEntityTint() {
     }
 
@@ -35,18 +24,4 @@ public final class DynamicLightEntityTint {
         return LightmapColorBridge.coefficient(dynamic, vanilla, sky, color);
     }
 
-    /** Remembers the entity vanilla is about to render, for {@link #coefficient()}. */
-    public static void begin(Entity entity) {
-        currentCoefficient = entity instanceof LivingEntity ? entityTint(entity) : -1;
-    }
-
-    /** Drops the remembered tint once the entity has been drawn. */
-    public static void end() {
-        currentCoefficient = -1;
-    }
-
-    /** Tint coefficient of the entity currently being rendered, or -1. */
-    public static int coefficient() {
-        return currentCoefficient;
-    }
 }

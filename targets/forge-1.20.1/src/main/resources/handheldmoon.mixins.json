@@ -7,13 +7,16 @@
   "mixins": [],
   "client": [
     "client.EntityRendererMixin",
+    "client.EntityRenderDispatcherMixin",
+    "client.EntityLightRenderTypeMixin",
+    "client.EntityLightCompositeStateMixin",
+    "client.BooleanRenderStateAccessor",
     "client.GameRendererAccessor",
     "client.PostChainAccessor",
     "client.PostPassAccessor",
     "dynamiclight.DynamicLightBlockModelLighterMixin",
     "dynamiclight.DynamicLightBrightnessGetterMixin",
     "dynamiclight.DynamicLightEntityRendererMixin",
-    "dynamiclight.EntityModelTintMixin",
     "dynamiclight.LightmapColorMixin"
   ],
   "server": [],

@@ -28,7 +28,12 @@ public abstract class SodiumBlockRendererMixin {
         for (int i = 0; i < count; i++) {
             int coefficient = tints.handheldmoon$getTint(i);
             if (coefficient != -1) {
-                colors[i] = DynamicLightRenderHelper.multiplyArgb(colors[i], coefficient);
+                // Embeddium's quad colors and chunk vertex buffer use ABGR.
+                // The light helper returns ARGB; convert before multiplying
+                // or red and blue light are exchanged in the emitted mesh.
+                int abgr = (coefficient & 0xFF00FF00)
+                        | (coefficient & 0xFF) << 16 | (coefficient >>> 16 & 0xFF);
+                colors[i] = DynamicLightRenderHelper.multiplyArgb(colors[i], abgr);
             }
         }
     }
