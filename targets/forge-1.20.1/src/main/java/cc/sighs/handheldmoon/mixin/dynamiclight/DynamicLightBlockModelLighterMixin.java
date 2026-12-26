@@ -2,6 +2,7 @@ package cc.sighs.handheldmoon.mixin.dynamiclight;
 
 import cc.sighs.handheldmoon.dynamiclight.DynamicLightRenderHelper;
 import cc.sighs.handheldmoon.dynamiclight.DynamicLightManager;
+import cc.sighs.handheldmoon.dynamiclight.EntityLightVertexConsumer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.color.block.BlockColors;
@@ -36,6 +37,9 @@ public abstract class DynamicLightBlockModelLighterMixin {
             int light0, int light1, int light2, int light3, int overlay,
             CallbackInfo callback
     ) {
+        // Falling blocks use this renderer too. Their dispatcher-owned buffer
+        // already supplies the entity tint; do not bake another tint into the quad.
+        if (consumer instanceof EntityLightVertexConsumer) return;
         if (!DynamicLightManager.hasSourcesNear(pos)) return;
         var face = quad.getDirection();
         BlockPos lightPos = state.isCollisionShapeFullBlock(level, pos) ? pos.relative(face) : pos;

@@ -86,3 +86,27 @@ Forge target 提供 `runVanilla` 客户端任务，游戏目录为 `runs/vanilla
 复现使用没有 Embeddium 的实际 Forge 1.20.1 客户端、放置灯的 `FullMoonEntityLightBehavior` 与受控石头平面，直接运行原版平滑和非平滑模型渲染路径。修正前非平滑受光顶点为 0，平滑为 542；此检查专门覆盖放置灯，不再用手持手电模拟光源代替。
 
 修正后同一场景非平滑受光顶点为 484，平滑仍为 542，天空光保持原值，59 个方块中心无光但表面受光的位置保留蓝色。正式后处理事件、三个滑块拖动以及 FOV／蓝色外围回归检查通过，客户端正常退出。运行检查使用受控世界和实际放置灯行为、原版模型渲染器，未修改用户存档。
+
+## Forge 1.20.1 Embeddium 顶点颜色通道复查
+
+2026-12-26：复查放置灯在 Embeddium 0.3.31 下的颜色输出，确认本模组提供的 ARGB 光照系数被直接乘进 Embeddium 的 ABGR 顶点颜色，导致最终网格的红、蓝通道交换。Forge target 现在在写入网格前将系数转换为 ABGR。之前的管线检查验证了 `QuadLightData` 中的颜色，但没有覆盖最终网格编码，因此漏掉了这一问题。
+
+运行验证使用实际加载并应用 Mixin 的 Forge 47.3.0 / Embeddium 0.3.31 客户端、放置灯的 `FullMoonEntityLightBehavior` 和受控石头地面，执行真实平滑／非平滑光照管线、`BlockRenderer.writeGeometry` 和 `CompactChunkVertex` 编码器，并检查编码后的颜色。修复前蓝灯的非平滑路径中，612 个受光顶点全部出现红蓝交换；修复后红、绿、蓝、白及半透明蓝色的两个路径均无通道交换，非平滑受光顶点为 612 个、平滑为 682 个。天空光与共享模型顶点保持原值。
+
+此次修复保留放置灯回滚后的方块采样路径，没有重新启用放置灯连续顶点采样或像素光照实验。上述检查验证了受控场景的颜色及网格输出，不能替代实际存档中的视觉对比。
+
+## Forge 1.20.1 统一实体缓冲区染色
+
+2026-12-26：实体颜色改为在 `EntityRenderDispatcher` 调用实体 renderer 时包装其 `MultiBufferSource`。`DynamicLightEntityTint` 为所有实体计算 lightmap-aware ARGB 系数，`EntityLightBufferSource` 为接受环境光的渲染层创建 `EntityLightVertexConsumer`，由包装器应用一次颜色。原有 `Cube.compile` 模型注入和 Embeddium `emitQuads` 临时补丁已由此入口替代。
+
+普通环境使用原版 `VertexConsumer` 方法；安装 Embeddium 0.3.31 时，由可选 Mixin 为包装器增加 `VertexBufferWriter` 接口，保留底层消费者支持的快速路径。批量写入根据实际格式取得颜色偏移，将 ARGB 系数转换为 ABGR，在副本上染色，保留原始顶点数据；较大的批次使用临时 native 分配，避免耗尽 MemoryStack。无 Embeddium 时该接口 Mixin 被跳过，基础包装器不引用其类型。
+
+每个包装器保存独立系数，嵌套实体渲染替换外层包装；无光实体恢复原缓冲区，不继承外层颜色。下落方块会调用方块模型渲染器，已有实体包装器时跳过方块的额外染色，避免双重染色。调度器的火焰、影子及调试线框不使用实体包装器；通过 lightmap 状态和渲染类型跳过自发光眼睛、附魔 glint、文字及 `entity_translucent_emissive` 等特殊层。
+
+验证使用实际客户端、独立受控 ClientLevel、真实放置灯的 `FullMoonEntityLightBehavior`、完整实体渲染调度及各自 renderer。对比白灯和蓝灯的 BufferBuilder 字节输出，检查 RGB 只应用一次系数，顶点其他数据保持原值；检查实体动态亮度及天空光。嵌套包装、特殊材质过滤，以及 Embeddium 小／大批量输入副本和栈指针恢复也单独检查。此机制覆盖使用传入缓冲区和顶点颜色的标准实体渲染路径；自行提交 GPU 绘制或忽略顶点颜色的第三方着色器仍需适配。
+
+两种环境分别检查了僵尸（168 顶点）、普通掉落物（84）、附魔掉落物（200）、箭（24）、船（216）、矿车（120）、下落方块（24）、三叉戟（120）、盔甲架（192）及玩家（144）。无 Embeddium 的独立 `runVanilla` 与 Embeddium 0.3.31 的 `runClient` 都通过受控渲染输出检查；RGB 允许 1/255 的量化差，位置、UV、透明度、overlay、法线及其他字节要求一致。Embeddium 批量检查分别使用 4 和 2048 个顶点，验证原始输入不变、输出染色正确、栈指针恢复。
+
+最后移除临时探针源码集，执行 Forge 1.20.1 `clean build`（含 `reobfJar`），36 项测试通过；独立 `common build` 的 36 项测试也通过。正式包 `build/sodium-flashlight/HandheldMoon-forge-1.20.1-1.3.1.jar` 已检查 metadata、Mixin 注册、生产 refmap，确认不含临时测试类及旧模型染色 Mixin。
+
+提交前同步上游 `unity` 至 `66dc980`，继承其 1.3.2 版本号及按键／开发依赖调整。同步后的 Forge 1.20.1 构建（含 `reobfJar`）与 `common build` 再次通过，各 36 项测试通过；1.3.2 JAR 重新检查 metadata、Mixin／refmap 和探针类排除。上面的实体运行验证在同步前完成，未在同步后重新运行客户端。
